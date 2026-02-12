@@ -55,3 +55,5 @@ if __name__ == "__main__":
     else:
         sort_files(folder)
         print("✅ sorting completed")
+    
+print("hello")
