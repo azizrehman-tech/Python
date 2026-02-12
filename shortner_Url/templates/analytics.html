@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - URL Shortener</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-green-50 to-teal-100">
+    <div class="container mx-auto py-8 px-4">
+        <!-- Navigation -->
+        <nav class="flex justify-between items-center mb-8 bg-white rounded-lg shadow p-4">
+            <h1 class="text-3xl font-bold text-green-600">📊 Analytics Dashboard</h1>
+            <a href="/" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">⬅️ Back Home</a>
+        </nav>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Total URLs Card -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-semibold">Total URLs Created</p>
+                        <p class="text-4xl font-bold text-blue-600">{{ analytics['total_urls']|default(0) }}</p>
+                    </div>
+                    <div class="text-5xl">🔗</div>
+                </div>
+            </div>
+
+            <!-- Total Visits Card -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-semibold">Total Visits</p>
+                        <p class="text-4xl font-bold text-green-600">{{ analytics['total_visits']|default(0) }}</p>
+                    </div>
+                    <div class="text-5xl">📈</div>
+                </div>
+            </div>
+
+            <!-- Avg Visits Card -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm font-semibold">Average Visits</p>
+                        <p class="text-4xl font-bold text-purple-600">
+                            {% if analytics['total_urls'] > 0 %}
+                                {{ (analytics['total_visits'] / analytics['total_urls'])|int }}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="text-5xl">⭐</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top URLs Section -->
+        <div class="bg-white rounded-lg shadow-lg p-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">🏆 Top 5 Most Visited URLs</h2>
+            
+            {% if analytics['top_urls']|length > 0 %}
+            <div class="space-y-4">
+                {% for url in analytics['top_urls'] %}
+                <div class="border-l-4 border-green-500 bg-gray-50 p-4 rounded">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-2xl font-bold text-green-600">#{{ loop.index }}</span>
+                                <span class="font-mono font-bold text-blue-600 bg-blue-100 px-3 py-1 rounded">{{ url[1] }}</span>
+                            </div>
+                            <p class="text-gray-700 text-sm break-all">
+                                <a href="{% if url[0].startswith('http') %}{{ url[0] }}{% else %}https://{{ url[0] }}{% endif %}" target="_blank" class="text-blue-600 hover:underline">
+                                    {% if url[0]|length > 80 %}{{ url[0][:80] }}...{% else %}{{ url[0] }}{% endif %}
+                                </a>
+                            </p>
+                            <p class="text-gray-500 text-xs mt-2">Created: {{ url[3] }}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-3xl font-bold text-green-600">{{ url[2] }}</p>
+                            <p class="text-gray-600 text-sm">visits</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-gray-500 text-center py-8">No URLs with visits yet. Start shortening and sharing!</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

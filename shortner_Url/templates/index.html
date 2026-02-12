@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aziz URL Shortener</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tooltip {
+            position: relative;
+        }
+
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            z-index: 50;
+            background-color: #1f2937;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: normal;
+            word-break: break-all;
+            max-width: 350px;
+            min-width: 200px;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            margin-bottom: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            transition: opacity 0.2s, visibility 0.2s;
+        }
+
+        .tooltip .tooltip-text::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -6px;
+            border-width: 6px;
+            border-style: solid;
+            border-color: #1f2937 transparent transparent transparent;
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .qr-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .qr-modal.active {
+            display: flex;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+        }
+
+        .qr-modal-content {
+            background: white;
+            padding: 32px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .toast {
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .toast.hiding {
+            animation: slideOut 0.3s ease-out;
+        }
+
+        .stats-badge {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        }
+
+        .copy-btn:active {
+            transform: scale(0.95);
+        }
+
+        .url-row:hover {
+            background-color: #f0f9ff !important;
+        }
+
+        .checkbox-custom {
+            accent-color: #3b82f6;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto py-8 px-4">
+        <!-- Navigation -->
+        <nav class="flex justify-between items-center mb-8 bg-white rounded-xl shadow-lg p-5">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 text-white p-2 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">URL Shortener</h1>
+                    <p class="text-sm text-gray-500">by Aziz</p>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <a href="/api/export"
+                    class="bg-gradient-to-r from-purple-600 to-purple-700 text-white px-5 py-2.5 rounded-lg hover:from-purple-700 hover:to-purple-800 flex items-center gap-2 font-medium shadow-md transition-all">
+                    📥 Export CSV
+                </a>
+                <a href="/analytics"
+                    class="bg-gradient-to-r from-green-600 to-green-700 text-white px-5 py-2.5 rounded-lg hover:from-green-700 hover:to-green-800 font-medium shadow-md transition-all">📊
+                    Analytics</a>
+            </div>
+        </nav>
+
+        <div class="bg-white rounded-xl shadow-lg p-8 max-w-6xl mx-auto">
+            {% if error %}
+            <div class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 rounded-r-lg flex items-center gap-3">
+                <span class="text-xl">⚠️</span>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            {% if success %}
+            <div
+                class="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700 rounded-r-lg flex items-center gap-3">
+                <span class="text-xl">✅</span>
+                <span>{{ success }}</span>
+            </div>
+            {% endif %}
+
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                <span class="bg-blue-100 text-blue-600 p-2 rounded-lg">✨</span>
+                Shorten Your URLs
+            </h2>
+
+            <form method="POST" class="mb-10">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Enter URL to Shorten</label>
+                        <input type="url" name="url" placeholder="https://example.com/very/long/url..." required
+                            class="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Custom Short Code (Optional)</label>
+                        <input type="text" name="custom_code" placeholder="mycode (min 3 characters)"
+                            class="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                        <small class="text-gray-500 mt-1 block">Leave empty for auto-generated code</small>
+                    </div>
+                    <button type="submit"
+                        class="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white px-8 py-4 rounded-xl hover:from-blue-700 hover:to-blue-800 font-semibold text-lg shadow-lg transition-all transform hover:scale-[1.02]">
+                        🔗 Shorten URL
+                    </button>
+                </div>
+            </form>
+
+            <!-- Search and Bulk Actions Bar -->
+            <div class="flex flex-wrap justify-between items-center mb-6 gap-4">
+                <div class="flex items-center gap-3">
+                    <h2 class="text-2xl font-bold text-gray-800">Your URLs</h2>
+                    {% if all_url %}
+                    <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold">
+                        {{ all_url|length }} total
+                    </span>
+                    {% endif %}
+                </div>
+                <div class="flex gap-3 items-center">
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">🔍</span>
+                        <input type="text" id="searchInput" placeholder="Search URLs..."
+                            class="pl-10 pr-4 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent w-72 transition-all">
+                    </div>
+                    <button id="bulkDeleteBtn" onclick="bulkDelete()"
+                        class="bg-gradient-to-r from-red-600 to-red-700 text-white px-5 py-2.5 rounded-xl hover:from-red-700 hover:to-red-800 font-medium shadow-md transition-all hidden">
+                        🗑️ Delete Selected (<span id="selectedCount">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            {% if all_url %}
+            <div class="overflow-x-auto rounded-xl border border-gray-200">
+                <table class="w-full" id="urlTable">
+                    <thead class="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
+                        <tr>
+                            <th class="p-4 text-center w-12">
+                                <input type="checkbox" id="selectAll" onchange="toggleSelectAll()"
+                                    class="w-5 h-5 cursor-pointer checkbox-custom rounded">
+                            </th>
+                            <th class="p-4 text-left font-semibold">Original URL</th>
+                            <th class="p-4 text-center font-semibold">Short Link</th>
+                            <th class="p-4 text-center font-semibold w-32">Stats</th>
+                            <th class="p-4 text-center font-semibold w-28">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="urlTableBody">
+                        {% for url in all_url %}
+                        <tr class="border-b border-gray-100 url-row transition-colors" data-code="{{ url[1] }}"
+                            data-url="{{ url[0]|lower }}" data-short="{{ url[1]|lower }}">
+                            <td class="p-4 text-center">
+                                <input type="checkbox"
+                                    class="url-checkbox w-5 h-5 cursor-pointer checkbox-custom rounded"
+                                    data-code="{{ url[1] }}" onchange="updateBulkButton()">
+                            </td>
+                            <td class="p-4">
+                                <div class="tooltip">
+                                    <a href="{{ url[0] if url[0].startswith('http') else 'https://' + url[0] }}"
+                                        target="_blank"
+                                        class="text-blue-600 hover:text-blue-800 hover:underline break-all text-sm font-medium">
+                                        {{ url[0][:60] }}{{ '...' if url[0]|length > 60 else '' }}
+                                    </a>
+                                    <span class="tooltip-text">{{ url[0] }}</span>
+                                </div>
+                            </td>
+                            <td class="p-4 text-center">
+                                <div class="flex items-center justify-center gap-2">
+                                    <a href="http://localhost:8000/{{ url[1] }}" target="_blank"
+                                        class="bg-green-50 text-green-700 hover:bg-green-100 px-3 py-1.5 rounded-lg font-mono font-bold text-base transition-colors">
+                                        /{{ url[1] }}
+                                    </a>
+                                    <button onclick="copyToClipboard('http://localhost:8000/{{ url[1] }}')"
+                                        class="copy-btn bg-indigo-500 text-white p-2 rounded-lg hover:bg-indigo-600 transition-all"
+                                        title="Copy Link">
+                                        📋
+                                    </button>
+                                    <button onclick="showQR('{{ url[1] }}')"
+                                        class="bg-gray-700 text-white p-2 rounded-lg hover:bg-gray-800 transition-all"
+                                        title="Show QR Code">
+                                        📱
+                                    </button>
+                                </div>
+                            </td>
+                            <td class="p-4 text-center">
+                                <div class="flex flex-col items-center">
+                                    <div class="stats-badge text-white px-3 py-1 rounded-lg mb-1">
+                                        <span class="font-bold text-lg">{{ url[2] }}</span>
+                                        <span class="text-xs opacity-80"> clicks</span>
+                                    </div>
+                                    {% if url[3] %}
+                                    <span class="text-xs text-gray-400">📅 {{ url[3][:10] }}</span>
+                                    {% else %}
+                                    <span class="text-xs text-gray-400">📅 N/A</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="p-4 text-center">
+                                <form method="POST" action="/delete/{{ url[1] }}" style="display:inline;"
+                                    onsubmit="return confirm('Delete this URL?');">
+                                    <button type="submit"
+                                        class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 font-medium transition-all text-sm">
+                                        🗑️ Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-16">
+                <div class="text-6xl mb-4">🔗</div>
+                <p class="text-gray-500 text-lg mb-2">No URLs shortened yet</p>
+                <p class="text-gray-400">Create your first short URL above!</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center mt-8 text-gray-500 text-sm">
+            Made with ❤️ by Aziz • {{ all_url|length if all_url else 0 }} URLs tracked
+        </footer>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div id="qrModal" class="qr-modal" onclick="closeQR(event)">
+        <div class="qr-modal-content" onclick="event.stopPropagation()">
+            <div class="bg-gray-100 p-3 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                <span class="text-3xl">📱</span>
+            </div>
+            <h3 class="text-xl font-bold mb-2 text-gray-800">QR Code</h3>
+            <p class="text-gray-500 text-sm mb-4">Scan to visit the short URL</p>
+            <div class="bg-white p-4 rounded-xl shadow-inner inline-block mb-4">
+                <img id="qrImage" src="" alt="QR Code" style="width: 180px; height: 180px;">
+            </div>
+            <p id="qrUrl" class="text-blue-600 mb-6 font-mono bg-blue-50 px-4 py-2 rounded-lg inline-block"></p>
+            <div class="flex gap-3 justify-center">
+                <a id="qrDownload" href="" download="qrcode.png"
+                    class="bg-gradient-to-r from-green-600 to-green-700 text-white px-5 py-2.5 rounded-xl hover:from-green-700 hover:to-green-800 font-medium transition-all">
+                    📥 Download QR
+                </a>
+                <button onclick="closeQR()"
+                    class="bg-gray-200 text-gray-700 px-5 py-2.5 rounded-xl hover:bg-gray-300 font-medium transition-all">
+                    ✖️ Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Copy to clipboard with better toast
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('✅ Copied to clipboard!', 'success');
+            }).catch(err => {
+                showToast('❌ Failed to copy', 'error');
+            });
+        }
+
+        // Enhanced toast notification
+        function showToast(message, type = 'info') {
+            const colors = {
+                success: 'from-green-600 to-green-700',
+                error: 'from-red-600 to-red-700',
+                info: 'from-gray-700 to-gray-800'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `toast fixed bottom-6 right-6 bg-gradient-to-r ${colors[type]} text-white px-6 py-4 rounded-xl shadow-xl z-50 font-medium`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('hiding');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        // QR Code Modal
+        function showQR(shortCode) {
+            const modal = document.getElementById('qrModal');
+            const img = document.getElementById('qrImage');
+            const url = document.getElementById('qrUrl');
+            const download = document.getElementById('qrDownload');
+
+            const qrEndpoint = `/api/qr/${shortCode}`;
+            img.src = qrEndpoint;
+            url.textContent = `localhost:8000/${shortCode}`;
+            download.href = qrEndpoint;
+            download.download = `qr_${shortCode}.png`;
+            modal.classList.add('active');
+        }
+
+        function closeQR(event) {
+            if (!event || event.target.id === 'qrModal') {
+                document.getElementById('qrModal').classList.remove('active');
+            }
+        }
+
+        // Search/Filter with debounce
+        let searchTimeout;
+        document.getElementById('searchInput').addEventListener('input', function (e) {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                const query = e.target.value.toLowerCase();
+                const rows = document.querySelectorAll('.url-row');
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const url = row.dataset.url;
+                    const shortCode = row.dataset.short;
+                    if (url.includes(query) || shortCode.includes(query)) {
+                        row.style.display = '';
+                        visibleCount++;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            }, 150);
+        });
+
+        // Select All
+        function toggleSelectAll() {
+            const selectAll = document.getElementById('selectAll');
+            const checkboxes = document.querySelectorAll('.url-checkbox');
+            checkboxes.forEach(cb => {
+                if (cb.closest('tr').style.display !== 'none') {
+                    cb.checked = selectAll.checked;
+                }
+            });
+            updateBulkButton();
+        }
+
+        // Update bulk delete button
+        function updateBulkButton() {
+            const checkboxes = document.querySelectorAll('.url-checkbox:checked');
+            const btn = document.getElementById('bulkDeleteBtn');
+            const count = document.getElementById('selectedCount');
+
+            count.textContent = checkboxes.length;
+            if (checkboxes.length > 0) {
+                btn.classList.remove('hidden');
+            } else {
+                btn.classList.add('hidden');
+            }
+        }
+
+        // Bulk Delete
+        async function bulkDelete() {
+            const checkboxes = document.querySelectorAll('.url-checkbox:checked');
+            const shortCodes = Array.from(checkboxes).map(cb => cb.dataset.code);
+
+            if (shortCodes.length === 0) return;
+
+            if (!confirm(`Delete ${shortCodes.length} selected URLs? This cannot be undone.`)) return;
+
+            try {
+                const response = await fetch('/api/bulk-delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ short_codes: shortCodes })
+                });
+
+                if (response.ok) {
+                    showToast(`✅ Deleted ${shortCodes.length} URLs`, 'success');
+                    setTimeout(() => window.location.reload(), 500);
+                }
+            } catch (error) {
+                showToast('❌ Failed to delete URLs', 'error');
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeQR();
+            }
+            // Ctrl/Cmd + K to focus search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+        });
+    </script>
+</body>
+
+</html>

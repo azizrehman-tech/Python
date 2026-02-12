@@ -1,0 +1,1 @@
+print(f"Your score is {score} out of {len(questions)}")
