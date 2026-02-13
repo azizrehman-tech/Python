@@ -1,5 +1,6 @@
 import asyncio
 import time
+import aiohttp
 # async def brew_chai():
 #     print("Brewing chai....")
 #     await asyncio.sleep(2)
@@ -81,3 +82,35 @@ import time
 #     )
 #     print("All data fetched:", results)
 # asyncio.run(main())
+
+# async def task_A():
+#     print("task A started")
+#     await asyncio.sleep(3)
+#     print("task A Finished")
+
+# async def task_B():
+#     print("task B started")
+#     await asyncio.sleep(3)
+#     print("task B Finished")
+
+# async def main():
+#     await asyncio.gather(
+#         task_A(),
+#         task_B()
+#     )
+# start = time.time()
+# asyncio.run(main())
+# end = time.time()
+# print("Total time taken:",end-start)
+async def fetch_url(session,url):
+    async with session.get(url) as response:
+        print(f"Fetched {url} with status {response.status}")
+
+
+async def main():
+    urls= ["https://httpbin.org/delay/2"] * 3
+    async with aiohttp.ClientSession()as session:
+        tasks = [fetch_url(session,url) for url in urls]
+        await asyncio.gather(*tasks)
+
+asyncio.run(main())
