@@ -98,30 +98,34 @@
 # discounted = [prices[0]*0.9, prices[1]*0.9, prices[2]*0.9, prices[3]*0.9]
 # print(discounted)
 #Question 13
-numbers = [10, 20, 30, 40, 50, 60, 70, 80]
-mid = len(numbers) // 2
-first_half = numbers[:mid]           # [10, 20, 30, 40]
-second_half = numbers[mid:]          # [50, 60, 70, 80]
+# numbers = [10, 20, 30, 40, 50, 60, 70, 80]
+# mid = len(numbers) // 2
+# first_half = numbers[:mid]           # [10, 20, 30, 40]
+# second_half = numbers[mid:]          # [50, 60, 70, 80]
 
-second_half.reverse()                # [80, 70, 60, 50]
-result = second_half + first_half    # [80, 70, 60, 50, 10, 20, 30, 40]
-print("Final result:", result)
+# second_half.reverse()                # [80, 70, 60, 50]
+# result = second_half + first_half    # [80, 70, 60, 50, 10, 20, 30, 40]
+# print("Final result:", result)
 
-# Question 14
-sentence = "Python is an amazing programming language"
-words = sentence.split()
-print(words)  # Original
+# # Question 14
+# sentence = "Python is an amazing programming language"
+# words = sentence.split()
+# print(words)  # Original
 
-words.reverse()
-print(words)  # ['language', 'programming', 'amazing', 'an', 'is', 'Python']
+# words.reverse()
+# print(words)  # ['language', 'programming', 'amazing', 'an', 'is', 'Python']
 
-# Capitalize each word individually (manually for now)
-words[0] = words[0].upper()
-words[1] = words[1].upper()
-words[2] = words[2].upper()
-words[3] = words[3].upper()
-words[4] = words[4].upper()
-words[5] = words[5].upper()
+# # Capitalize each word individually (manually for now)
+# words[0] = words[0].upper()
+# words[1] = words[1].upper()
+# words[2] = words[2].upper()
+# words[3] = words[3].upper()
+# words[4] = words[4].upper()
+# words[5] = words[5].upper()
 
-final_sentence = " ".join(words)
-print(final_sentence)  # LANGUAGE PROGRAMMING AMAZING AN IS PYTHON
+# final_sentence = " ".join(words)
+# print(final_sentence)  # LANGUAGE PROGRAMMING AMAZING AN IS PYTHON
+
+a = [[0]*3]*3
+a[0][0] = 1
+print(a)

@@ -65,16 +65,16 @@
 # print(len(inventory))
 
 # #Question 6
-# prices = {
-#     "laptop": 1000,
-#     "mouse": 25,
-#     "keyboard": 75
-# }
-# prices['laptop']=900
-# prices.update({"monitor": 300, "webcam": 80, "headphones": 60}
-# )
-# print(prices)
-# print(len(prices))
+prices = {
+    "laptop": 1000,
+    "mouse": 25,
+    "keyboard": 75
+}
+prices['laptop']=900
+prices.update({"monitor": 300, "webcam": 80, "headphones": 60}
+)
+print(prices)
+print(len(prices))
 
 # #Question 7
 # students = {
