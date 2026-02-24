@@ -103,3 +103,28 @@ print(square)'''
 # sentence = "Python is awesome and powerful"
 # vowels = [ch for ch in sentence.lower() if ch in "aeiou"]
 # print(vowels)
+
+# numbers = [5, 12, 7, 20, 3, 18]
+# even_odd=[num*2 if num%2==0 else num for num in numbers]
+# print(even_odd)
+
+# words = ["apple", "banana", "kiwi", "cherry", "mango"]
+# word_counter={word:len(word) for word in words if len(word)>5}
+# print(word_counter)
+
+# matrix = [
+#     [1, 2, 3],
+#     [4, 5, 6],
+#     [7, 8, 9]
+# ]
+# even=[element for row in matrix for element in row if element%2==0]
+# print(even)
+
+# students = {
+#     "Ali": [85, 92, 78],
+#     "Sara": [58, 69, 71],
+#     "Ahmed": [95, 88, 92],
+#     "Zain": [45, 62, 50]
+# }
+# average_score={name:round(sum(score)/len(score),1) for name,score  in students.items() if sum(score)/len(score)>70}
+# print(average_score)
