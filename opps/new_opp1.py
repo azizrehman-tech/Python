@@ -331,26 +331,26 @@
 # print(len(b1))    
 # print(b1 + b2)
 
-# class CPU:
-#     def process(self):
-#         print("Processing data...")
+class CPU:
+    def process(self):
+        print("Processing data...")
         
-# class RAM:
-#     def load(self):
-#         print("Loading data into RAM...")
+class RAM:
+    def load(self):
+        print("Loading data into RAM...")
         
-# class Computer:
+class Computer:
     
-#     def __init__(self):
-#         self.cpu=CPU()
-#         self.ram=RAM()
+    def __init__(self):
+        self.cpu=CPU()
+        self.ram=RAM()
         
-#     def operate(self):
-#         self.cpu.process()
-#         self.ram.load()
-#         print("Computer is operating...")
-# c=Computer()
-# c.operate()
+    def operate(self):
+        self.cpu.process()
+        self.ram.load()
+        print("Computer is operating...")
+c=Computer()
+c.operate()
         
 # class Father:
 #     def skills(self):

@@ -100,7 +100,9 @@ for __ in range(3):
 # for chai in full_menu():
 #     print(chai)
 
-# squares = (x*x for x in range(1, 6))  # This is a generator, not a list
+# squares = (x
+
+# x for x in range(1, 6))  # This is a generator, not a list
 # print(squares)
     
 # even_number=(number for number in range(1,11) if number%2==0)  

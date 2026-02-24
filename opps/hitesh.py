@@ -25,23 +25,23 @@
 
 
 
-# class chai:
-#     temperature="hot"
-#     strength="strong"
-# s1=chai()
-# print(s1.temperature)
-# cutting=chai()
-# cutting.temperature="Cold"
-# cutting.cup="small"
-# print(cutting.temperature)
-# print(s1.temperature)
-# print(cutting.cup)
-# print(chai.temperature)
+class chai:
+    temperature="hot"
+    strength="strong"
+s1=chai()
+print(s1.temperature)
+cutting=chai()
+cutting.temperature="Cold"
+cutting.cup="small"
+print(cutting.temperature)
+print(s1.temperature)
+print(cutting.cup)
+print(chai.temperature)
 
-# del cutting.temperature
-# del cutting.cup
-# print(cutting.temperature)
-# print(cutting.cup)
+del cutting.temperature
+del cutting.cup
+print(cutting.temperature)
+print(cutting.cup)
 
 
 #self Argument:
