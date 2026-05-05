@@ -13,7 +13,7 @@
 #     print(f"Apple count: {item['apple']}")
 #     item["apple"] -= 1
 #     if item["apple"]==0:
-#         breakg
+#         break
         
     
     
